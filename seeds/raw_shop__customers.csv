@@ -1,0 +1,9 @@
+customer_id,full_name,email,country_code,tier,signed_up_at,updated_at
+1001,Amelia Stone,amelia@stonecraft.io,DE,standard,2025-11-03T09:00:00,2026-06-30T08:00:00
+1002,Bruno Keller,bruno.keller@example.com,CH,standard,2025-11-12T09:00:00,2026-06-30T08:00:00
+1003,Chiara Rossi,chiara.rossi@example.com,IT,gold,2025-12-01T09:00:00,2026-06-30T08:00:00
+1004,Daan Visser,daan.visser@example.com,NL,standard,2025-12-19T09:00:00,2026-06-30T08:00:00
+1005,Elena Petrova,elena.p@example.com,ES,gold,2026-01-08T09:00:00,2026-06-30T08:00:00
+1006,Felix Wagner,felix.wagner@example.com,DE,standard,2026-01-22T09:00:00,2026-06-30T08:00:00
+1007,Greta Lindqvist,greta.l@example.com,SE,platinum,2026-02-14T09:00:00,2026-06-30T08:00:00
+1008,Hugo Martin,hugo.martin@example.com,FR,standard,2026-03-02T09:00:00,2026-06-30T08:00:00

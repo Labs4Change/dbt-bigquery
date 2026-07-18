@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: int_orders__items_aggregated
+    description: >
+      Grain: one row per order. Item lines aggregated to order totals BEFORE
+      any downstream join (fanout prevention).
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: int_orders__payment_applied
+    description: >
+      Grain: one row per order. Orders enriched with item totals and the
+      latest successful payment (failed attempts and retries deduplicated
+      before the join).
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: int_customers__order_history
+    description: "Grain: one row per customer with lifetime order facts."
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]

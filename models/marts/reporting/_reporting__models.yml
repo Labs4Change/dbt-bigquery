@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: rpt_finance__daily_revenue
+    description: >
+      Grain: one row per order date. Finance-facing daily revenue rollup on
+      top of fct_orders. Pre-aggregated so dashboards never scan the fact.
+    columns:
+      - name: order_date
+        description: Calendar date the order was placed (partition key upstream).
+        data_tests: [unique, not_null]
+      - name: order_count
+        description: All orders placed that day, regardless of status.
+      - name: completed_order_count
+        description: Orders that reached status complete.
+      - name: paid_revenue
+        description: Sum of order totals for orders with a successful payment.
+      - name: avg_paid_order_value
+        description: Average paid order value. NULL on days with no paid orders (SAFE_DIVIDE).
+      - name: completion_rate
+        description: completed orders / all orders for the day.

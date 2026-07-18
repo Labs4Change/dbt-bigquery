@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: stg_shop__customers
+    description: >
+      Grain: one row per customer VERSION (reads the SCD2 snapshot, not the
+      source — customers mutate upstream). Filter dbt_valid_to IS NULL for
+      current state.
+    columns:
+      - name: customer_id
+        description: Customer identifier. Unique per version, not per row here.
+        data_tests: [not_null]
+      - name: dbt_scd_id
+        description: Surrogate key for the customer VERSION — the true PK of this model.
+        data_tests: [unique, not_null]
+      - name: tier
+        data_tests:
+          - accepted_values:
+              values: ["standard", "gold", "platinum"]
+
+  - name: stg_shop__orders
+    description: "Grain: one row per order. Append-only event data, read directly from the source."
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              values: ["pending", "complete", "cancelled", "returned"]
+
+  - name: stg_shop__order_items
+    description: "Grain: one row per order line. line_amount computed once, here."
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests: [not_null]
+      - name: product_id
+        data_tests: [not_null]
+
+  - name: stg_shop__products
+    description: "Grain: one row per product."
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]

@@ -1,0 +1,52 @@
+version: 2
+
+seeds:
+  - name: raw_shop__customers
+    description: >
+      Emulates the shop application's customers table as delivered by an ELT
+      tool. MUTABLE entity — rows are updated in place upstream, which is why
+      it flows through a snapshot before staging.
+    config:
+      column_types:
+        customer_id: INT64
+        signed_up_at: TIMESTAMP
+        updated_at: TIMESTAMP
+
+  - name: raw_shop__orders
+    description: Emulates the shop orders table. Append-only EVENT data — no snapshot needed.
+    config:
+      column_types:
+        order_id: INT64
+        customer_id: INT64
+        order_date: DATE
+        placed_at: TIMESTAMP
+        updated_at: TIMESTAMP
+
+  - name: raw_shop__order_items
+    description: Order line items. One row per product per order.
+    config:
+      column_types:
+        order_item_id: INT64
+        order_id: INT64
+        product_id: INT64
+        quantity: INT64
+        unit_price: NUMERIC
+
+  - name: raw_shop__products
+    description: Product catalog.
+    config:
+      column_types:
+        product_id: INT64
+        list_price: NUMERIC
+
+  - name: raw_payments__payments
+    description: >
+      Emulates the payment provider's payments table. Contains failed AND
+      successful attempts — downstream layers must select the latest
+      successful payment per order.
+    config:
+      column_types:
+        payment_id: INT64
+        order_id: INT64
+        amount: NUMERIC
+        paid_at: TIMESTAMP

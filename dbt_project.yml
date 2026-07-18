@@ -1,0 +1,46 @@
+name: "ecommerce_analytics"
+version: "1.0.0"
+config-version: 2
+
+profile: "ecommerce_analytics"
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+# ---------------------------------------------------------------------------
+# Layer-level defaults. Individual models can override in their own config()
+# block — fct_orders does exactly that to go incremental.
+#
+# Materialization strategy (BigQuery):
+#   staging      -> view      (no storage cost, always fresh)
+#   intermediate -> ephemeral (compiled into downstream queries, never stored)
+#   marts        -> table     (fast for BI tools; large facts go incremental)
+# ---------------------------------------------------------------------------
+models:
+  ecommerce_analytics:
+    staging:
+      +materialized: view
+      +tags: ["staging"]
+    intermediate:
+      +materialized: ephemeral
+      +tags: ["intermediate"]
+    marts:
+      +materialized: table
+      +tags: ["marts"]
+
+snapshots:
+  ecommerce_analytics:
+    +target_schema: snapshots
+
+seeds:
+  ecommerce_analytics:
+    # Seeds emulate the RAW layer so this project runs end-to-end on a free
+    # BigQuery sandbox. In production these tables are loaded by your ELT
+    # tool and declared as sources with freshness SLAs — see README.
+    +schema: raw

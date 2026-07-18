@@ -1,0 +1,25 @@
+# Copy to ~/.dbt/profiles.yml (or project root) and fill in your GCP project.
+#
+# dev  -> oauth via `gcloud auth application-default login` (zero-key local dev)
+# prd  -> service account, batch priority (≈50% cheaper for scheduled runs)
+ecommerce_analytics:
+  target: dev
+
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: your-gcp-project-dev        # separate GCP project per environment
+      dataset: dbt_dev_yourname            # personal dev schema per developer
+      location: EU
+      threads: 4
+
+    prd:
+      type: bigquery
+      method: service-account
+      keyfile: /path/to/prd-keyfile.json
+      project: your-gcp-project-prd
+      dataset: analytics
+      location: EU
+      threads: 8
+      priority: batch                      # 50% cost savings on scheduled runs

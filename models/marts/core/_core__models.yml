@@ -1,0 +1,131 @@
+version: 2
+
+# Marts carry 100% documentation: every model has its grain stated, every
+# column has a description. This is what flows into dbt docs and your BI
+# tool's metadata — and what an AI agent reads before touching the model.
+
+models:
+  - name: dim_customer
+    description: >
+      Grain: one row per customer, CURRENT state only (SCD1 view over the
+      customer snapshot). Use dim_customer_history for point-in-time joins.
+    columns:
+      - name: customer_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: signed_up_at
+        description: Timestamp the customer registered.
+      - name: first_order_date
+        description: Date of first order. NULL if the customer never ordered.
+      - name: latest_order_date
+        description: Date of most recent order. NULL if the customer never ordered.
+      - name: country_code
+        description: ISO-3166 alpha-2 country from the billing profile.
+      - name: email
+        description: Customer email, lowercased.
+      - name: full_name
+        description: Customer display name.
+      - name: is_repeat_customer
+        description: TRUE when the customer has more than one order.
+      - name: tier
+        description: Loyalty tier (standard / gold / platinum), current value.
+      - name: lifetime_completed_orders
+        description: Count of orders that reached status complete. 0 if none.
+      - name: lifetime_orders
+        description: Count of all orders ever placed. 0 if none.
+      - name: lifetime_revenue
+        description: Sum of order totals across all orders. 0 if none.
+      - name: dbt_updated_at
+        description: Timestamp of the last dbt build of this row.
+
+  - name: dim_customer_history
+    description: >
+      Grain: one row per customer VERSION (full SCD2 history from the
+      snapshot). Point-in-time join pattern:
+      valid_from <= event_time AND event_time < COALESCE(valid_to, CURRENT_TIMESTAMP()).
+    columns:
+      - name: customer_version_id
+        description: Surrogate primary key for the version (dbt_scd_id).
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: Customer identifier — repeats across versions.
+        data_tests: [not_null]
+      - name: valid_from
+        description: Timestamp this version became effective.
+      - name: valid_to
+        description: Timestamp this version was superseded. NULL for the current version.
+      - name: signed_up_at
+        description: Timestamp the customer registered.
+      - name: country_code
+        description: Country code as of this version.
+      - name: email
+        description: Email as of this version.
+      - name: full_name
+        description: Name as of this version.
+      - name: is_current_version
+        description: TRUE for the single live version per customer.
+      - name: tier
+        description: Loyalty tier as of this version.
+      - name: dbt_updated_at
+        description: Timestamp of the last dbt build of this row.
+
+  - name: dim_product
+    description: "Grain: one row per product in the catalog."
+    columns:
+      - name: product_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: category
+        description: Product category (gear / apparel / electronics).
+      - name: product_name
+        description: Display name.
+      - name: list_price
+        description: Current catalog price in USD.
+      - name: dbt_updated_at
+        description: Timestamp of the last dbt build of this row.
+
+  - name: fct_orders
+    description: >
+      Grain: one row per order. Incremental (insert_overwrite), partitioned
+      by order_date, clustered by customer_id and status. Item totals are
+      pre-aggregated and the payment deduplicated upstream, so this fact can
+      never fan out.
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: Foreign key to dim_customer.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_id
+      - name: payment_id
+        description: Latest successful payment. NULL for unpaid orders.
+      - name: order_date
+        description: Partition key. Calendar date the order was placed.
+        data_tests: [not_null]
+      - name: placed_at
+        description: Timestamp the order was placed.
+      - name: paid_at
+        description: Timestamp of the successful payment. NULL if unpaid.
+      - name: currency
+        description: ISO currency code of the order.
+      - name: is_paid
+        description: TRUE when a successful payment exists.
+      - name: payment_method
+        description: Method of the successful payment. NULL if unpaid.
+      - name: status
+        description: Order status (pending / complete / cancelled / returned).
+        data_tests:
+          - accepted_values:
+              values: ["pending", "complete", "cancelled", "returned"]
+      - name: item_count
+        description: Number of order lines. 0-safe via COALESCE upstream.
+      - name: order_total
+        description: Sum of line amounts for the order.
+      - name: unit_count
+        description: Total units across all lines.
+      - name: dbt_updated_at
+        description: Timestamp of the last dbt build of this row.
